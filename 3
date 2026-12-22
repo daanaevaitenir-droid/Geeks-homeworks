@@ -1,0 +1,175 @@
+
+### Инкапсуляция и абстракция
+ 
+from abc import ABC, abstractmethod
+ 
+price = 2000  ## Изначальная цена
+print(price)
+ 
+price = 2500  ## Цена, которую мы перезаписали
+print(price)
+ 
+ 
+class OpenCart:
+    """Наша карта для пользования финансами"""
+    def __init__(self, owner: str, balance: int):
+        self.owner = owner
+        self.__balance = balance
+ 
+ 
+our_money = OpenCart("Алишер", 10000)
+print("Изначальная сумма баланса на карте:", our_money._OpenCart__balance)
+ 
+our_money._OpenCart__balance = -99999
+print("Карта после того как ввели изменения:", our_money._OpenCart__balance)
+ 
+ 
+class SafetyCart:
+    """Как обезопасить свои деньги"""
+    def __init__(self, owner: str, balance: int):
+        self.owner = owner
+        self.__balance = balance
+ 
+    @property  ### декоратор
+    def balance(self) -> int:
+        return self.__balance
+ 
+    @balance.setter
+    def balance(self, value: int) -> None:
+        if value < 0:
+            print("Нельзя прописывать отрицательный баланс, он запрещен!!!")
+            return
+        self.__balance = value
+ 
+ 
+our_money = SafetyCart("Алишер", 10000)
+print("Изначальная сумма баланса на карте:", our_money.balance)
+ 
+our_money.balance = -99999  # сеттер откажет
+print("Карта после попытки изменения:", our_money.balance)
+ 
+our_money.balance = 15000  # положительное значение пройдёт проверку
+print("Карта после нормального изменения:", our_money.balance)
+ 
+ 
+class BonusCart(SafetyCart):
+    """Наследник SafetyCart: берет данные и методы через super и добавляет бонус"""
+ 
+    def __init__(self, owner: str, balance: int = 10000, bonus: int = 500):
+        super().__init__(owner, balance)
+        self.bonus = bonus
+ 
+    def add_bonus(self) -> None:
+        self.balance += self.bonus
+        print(f"[{self.owner}] Бонус +{self.bonus}! Баланс: {self.balance}$")
+ 
+ 
+card = BonusCart(owner="Азам")
+card.balance = -500
+card.add_bonus()
+ 
+ 
+### Абстракция - это когда мы скрываем детали реализации
+### и показываем только функционал, который нужен пользователю.
+ 
+class Payment(ABC):
+    @abstractmethod  # ИСПРАВЛЕНО: метод стал абстрактным
+    def pay(self, amount: float):
+        """Каждый класс-наследник обязан реализовать этот метод"""
+        pass
+ 
+ 
+class MBank(Payment):
+    def pay(self, amount):
+        print(f"[MBank] Оплата {amount} сом через банк")
+ 
+ 
+class OptimaBank(Payment):
+    def pay(self, amount):
+        print(f"[OptimaBank] Оплата {amount} сом через банк")
+ 
+ 
+class ABank(Payment):
+    def pay(self, amount):
+        print(f"[ABank] Оплата {amount} сом через банк")
+ 
+ 
+class EldikBank(Payment):
+    def pay(self, amount):
+        print(f"[EldikBank] Оплата {amount} сом через банк")
+ 
+ 
+pay1 = MBank()
+pay2 = OptimaBank()
+pay3 = ABank()
+pay4 = EldikBank()
+ 
+pay1.pay(3000)
+pay2.pay(10000)
+pay3.pay(17878)
+pay4.pay(25300)
+ 
+ 
+class Hero:
+    def __init__(self, name, hp):
+        self.name = name
+        self.hp = hp  ## вызывает сеттер, значение хранится в self._hp (protected)
+        self.__secret = "1234"  ## __ private: имя меняется на _Hero__secret
+ 
+    @property  ### декоратор
+    def hp(self) -> int:
+        return self._hp  # ИСПРАВЛЕНО: было self.hp (бесконечная рекурсия)
+ 
+    @hp.setter
+    def hp(self, value: int) -> None:
+        if value > 100 or value < 0:
+            print(f"[Анти-чит] {self.name} злоумышленное изменение здоровья {value} заблокировано!!!")
+            return
+        self._hp = value
+ 
+ 
+class Warrior(Hero):
+    def __init__(self, name, hp, armor):
+        super().__init__(name, hp)
+        self.armor = armor
+        self.__secret = "Warrior-777"  ## Не сотрет секрет родителя!
+ 
+    def take_hit(self, damage):
+        real_damage = max(0, damage - self.armor)
+        self.hp = max(0, self.hp - real_damage)
+        print(f"{self.name} получил {real_damage} урона (броня {self.armor}) HP: {self.hp}")
+ 
+ 
+w = Warrior("Артур Пендрагон", hp=100, armor=10)
+w.take_hit(55)
+print("hp =", w.hp)
+w.hp = 999
+print("hp после попытки чита =", w.hp)
+ 
+ 
+### ВОПРОСЫ И ОТВЕТЫ
+ 
+# 1. Что такое инкапсуляция? Зачем прятать данные внутри класса?
+# Это объединение данных и методов в одном классе с ограничением
+# прямого доступа к данным. Нужно, чтобы данные случайно не испортили
+# (например, не записали отрицательный баланс).
+ 
+# 2. Чем отличаются name, _name и __name?
+# name   - публичный, доступен отовсюду.
+# _name  - защищенный по договоренности: для класса и наследников,
+#          но Python доступ не запрещает.
+# __name - приватный: Python переименовывает его в _ИмяКласса__name,
+#          поэтому напрямую снаружи к нему не обратиться.
+ 
+# 3. Что делает @property, и зачем нужен сеттер?
+# @property позволяет обращаться к методу как к атрибуту (obj.hp).
+# Сеттер срабатывает при присваивании и проверяет новое значение.
+ 
+# 4. Что такое абстрактный класс? Почему нельзя создать его объект?
+# Это класс-шаблон (наследуется от ABC), который задает методы для
+# наследников. Пока есть нереализованные @abstractmethod, объект
+# создать нельзя: у этих методов нет готовой реализации.
+ 
+# 5. Что будет, если наследник не реализовал абстрактный метод?
+# Он тоже останется абстрактным, и при попытке создать его объект
+# будет ошибка TypeError.
