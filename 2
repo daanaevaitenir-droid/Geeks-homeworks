@@ -1,0 +1,260 @@
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def describe(self):
+        return f"{self.name}, price: {self.price} som"
+
+
+class Food(Product):
+    def __init__(self, name, price, shelf_life_days):
+        super().__init__(name, price)
+        self.shelf_life_days = shelf_life_days
+
+    def describe(self):
+        return f"Food: {self.name}, price: {self.price} som, shelf life: {self.shelf_life_days} days"
+
+
+class Clothes(Product):
+    def __init__(self, name, price, size):
+        super().__init__(name, price)
+        self.size = size
+
+    def describe(self):
+        return f"Clothes: {self.name}, price: {self.price} som, size: {self.size}"
+
+
+class Electronics(Product):
+    def __init__(self, name, price, warranty_months):
+        super().__init__(name, price)
+        self.warranty_months = warranty_months
+
+    def describe(self):
+        return f"Electronics: {self.name}, price: {self.price} som, warranty: {self.warranty_months} months"
+
+
+products = [
+    Food("Bread", 40, 5),
+    Food("Cheese", 350, 30),
+    Clothes("T-shirt", 800, 46),
+    Clothes("Jacket", 3500, 50),
+    Electronics("Headphones", 2500, 12),
+    Electronics("Phone", 25000, 24),
+]
+
+for product in products:
+    print(product.describe())
+
+total = sum(product.price for product in products)
+most_expensive = max(products, key=lambda p: p.price)
+cheapest = min(products, key=lambda p: p.price)
+
+print(f"Total: {total} som")
+print(f"Most expensive: {most_expensive.name}")
+print(f"Cheapest: {cheapest.name}")
+
+
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def final_price(self):
+        return self.price
+
+
+class Food(Product):
+    def __init__(self, name, price, shelf_life_days):
+        super().__init__(name, price)
+        self.shelf_life_days = shelf_life_days
+
+    def final_price(self):
+        if self.shelf_life_days < 3:
+            return self.price * 0.7
+        return self.price
+
+
+class Clothes(Product):
+    def __init__(self, name, price, size):
+        super().__init__(name, price)
+        self.size = size
+
+    def final_price(self):
+        if self.size > 48:
+            return self.price * 0.8
+        return self.price
+
+
+class Electronics(Product):
+    def __init__(self, name, price, warranty_months):
+        super().__init__(name, price)
+        self.warranty_months = warranty_months
+
+    def final_price(self):
+        return self.price + 500
+
+
+cart = [
+    Food("Milk", 100, 2),
+    Food("Cheese", 350, 30),
+    Clothes("Jacket", 3500, 50),
+    Clothes("T-shirt", 800, 46),
+    Electronics("Phone", 25000, 24),
+]
+
+for item in cart:
+    print(f"{item.name}: {item.final_price()} som")
+
+print(f"Cart total: {sum(item.final_price() for item in cart)} som")
+
+
+class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+
+class Student(Person):
+    def __init__(self, name, age):
+        super().__init__(name, age)
+        self.grades = []
+
+    def add_grade(self, grade):
+        if 2 <= grade <= 5:
+            self.grades.append(grade)
+        else:
+            print(f"Error: grade {grade} is not allowed (2-5 only)")
+
+    def average(self):
+        if not self.grades:
+            return 0
+        return sum(self.grades) / len(self.grades)
+
+
+class Teacher(Person):
+    def __init__(self, name, age, subject):
+        super().__init__(name, age)
+        self.subject = subject
+        self.students = []
+
+    def add_student(self, student):
+        self.students.append(student)
+
+
+class School:
+    def __init__(self):
+        self.people = []
+
+    def add_person(self, person):
+        self.people.append(person)
+
+    def get_students(self):
+        return [p for p in self.people if isinstance(p, Student)]
+
+    def print_students(self):
+        for student in self.get_students():
+            print(f"{student.name}: {student.average():.2f}")
+
+    def best_student(self):
+        return max(self.get_students(), key=lambda s: s.average())
+
+
+school = School()
+
+aibek = Student("Aibek", 18)
+aida = Student("Aida", 17)
+bakyt = Student("Bakyt", 18)
+nurzat = Student("Nurzat", 17)
+
+for grade in (5, 4, 5):
+    aibek.add_grade(grade)
+for grade in (5, 5, 4, 5):
+    aida.add_grade(grade)
+for grade in (3, 4, 3):
+    bakyt.add_grade(grade)
+for grade in (4, 4, 5):
+    nurzat.add_grade(grade)
+
+aibek.add_grade(7)
+
+teacher = Teacher("Mr. Ivanov", 40, "Math")
+for student in (aibek, aida, bakyt, nurzat):
+    teacher.add_student(student)
+    school.add_person(student)
+school.add_person(teacher)
+
+school.print_students()
+best = school.best_student()
+print(f"Best student: {best.name} ({best.average():.2f})")
+
+
+import random
+
+
+class Hero:
+    def __init__(self, name, damage):
+        self.name = name
+        self.health = 100
+        self.damage = damage
+
+    def is_alive(self):
+        return self.health > 0
+
+    def attack(self, target):
+        target.health -= self.damage
+        print(f"{self.name} hits {target.name} for {self.damage}. {target.name} health: {max(target.health, 0)}")
+
+
+class Warrior(Hero):
+    def __init__(self, name):
+        super().__init__(name, 20)
+
+
+class Mage(Hero):
+    def __init__(self, name):
+        super().__init__(name, 30)
+
+
+class Archer(Hero):
+    def __init__(self, name):
+        super().__init__(name, 0)
+
+    def attack(self, target):
+        self.damage = random.randint(15, 35)
+        super().attack(target)
+
+
+def team_alive(team):
+    return any(hero.is_alive() for hero in team)
+
+
+def first_alive(team):
+    for hero in team:
+        if hero.is_alive():
+            return hero
+    return None
+
+
+team1 = [Warrior("A-Warrior"), Mage("A-Mage"), Archer("A-Archer")]
+team2 = [Warrior("B-Warrior"), Mage("B-Mage"), Archer("B-Archer")]
+
+rounds = 0
+while team_alive(team1) and team_alive(team2):
+    rounds += 1
+    print(f"--- Round {rounds} ---")
+    for attackers, defenders in ((team1, team2), (team2, team1)):
+        for hero in attackers:
+            if not hero.is_alive():
+                continue
+            target = first_alive(defenders)
+            if target is None:
+                break
+            hero.attack(target)
+
+winner = "Team 1" if team_alive(team1) else "Team 2"
+survivors = [h.name for h in team1 + team2 if h.is_alive()]
+
+print(f"{winner} wins!")
+print(f"Survivors: {', '.join(survivors)}")
+print(f"Rounds: {rounds}")
